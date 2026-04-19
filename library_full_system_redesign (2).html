@@ -1,0 +1,728 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,400&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d0f;--surface:#141416;--surface2:#1c1c1f;--surface3:#242428;
+  --border:#2a2a2e;--border2:#333338;
+  --text:#f0eeeb;--text2:#a09d99;--text3:#5c5a57;
+  --accent:#e8c547;--accent2:#c4a42f;
+  --green:#3ecf8e;--red:#f56565;--amber:#f6ad55;--blue:#63b3ed;
+  --green-dim:rgba(62,207,142,.12);--red-dim:rgba(245,101,101,.12);
+  --amber-dim:rgba(246,173,85,.12);--blue-dim:rgba(99,179,237,.12);
+}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;-webkit-font-smoothing:antialiased}
+.screen{display:none}.screen.active{display:block}
+
+/* LOGIN */
+.lw{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.ll{background:linear-gradient(155deg,#0a0a0c 0%,#111114 60%,#15120a 100%);padding:3rem;display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid var(--border);position:relative;overflow:hidden}
+.ll::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 30% 70%,rgba(232,197,71,.06) 0%,transparent 70%);pointer-events:none}
+.brand{font-family:'Fraunces',serif;font-size:1.4rem;color:var(--accent);display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.01em}
+.brand-sub{color:var(--text3);font-size:11px;margin-top:5px;font-weight:300;letter-spacing:.08em;text-transform:uppercase}
+.bstk{display:flex;flex-direction:column;gap:8px;padding:2rem 0;position:relative;z-index:1}
+.bsp{border-radius:4px;height:20px;display:flex;align-items:center;padding-left:12px;font-size:10px;color:rgba(255,255,255,.5);font-weight:400;letter-spacing:.03em;position:relative;overflow:hidden}
+.bsp::after{content:'';position:absolute;right:0;top:0;bottom:0;width:40%;background:linear-gradient(to left,transparent 0%,rgba(0,0,0,.4) 100%)}
+.lquote{color:var(--text3);font-size:12px;font-style:italic;line-height:1.7;border-left:2px solid var(--accent2);padding-left:14px;font-family:'Fraunces',serif;font-weight:300}
+.lr{background:var(--surface);padding:3rem;display:flex;flex-direction:column;justify-content:center;max-height:100vh;overflow-y:auto}
+.lr h2{font-family:'Fraunces',serif;font-size:1.8rem;font-weight:600;margin-bottom:6px;letter-spacing:-.02em}
+.lr>p{color:var(--text2);font-size:12px;margin-bottom:1.5rem;font-weight:300}
+.hint{background:rgba(232,197,71,.06);border-radius:8px;padding:10px 14px;font-size:11px;color:var(--text2);margin-bottom:1.4rem;border:1px solid rgba(232,197,71,.15)}
+.hint strong{color:var(--accent);font-weight:500}
+.role-sel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1.4rem}
+.rb{padding:12px 8px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);cursor:pointer;text-align:center;transition:all .2s;font-family:'Sora',sans-serif}
+.rb .ri{font-size:20px;display:block;margin-bottom:5px}
+.rb .rn{font-size:11px;font-weight:500;color:var(--text2)}
+.rb.sel{border-color:var(--accent);background:rgba(232,197,71,.08)}.rb.sel .rn{color:var(--accent)}
+.rb:hover:not(.sel){border-color:var(--border2);background:var(--surface3)}
+.fg{margin-bottom:1rem}
+.fg label{display:block;font-size:10px;font-weight:600;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.1em}
+.fg input{width:100%;padding:11px 14px;border:1px solid var(--border);border-radius:8px;font-family:'Sora',sans-serif;font-size:13px;color:var(--text);background:var(--surface2);outline:none;transition:border-color .2s}
+.fg input:focus{border-color:var(--accent);background:var(--surface3)}
+.fg input::placeholder{color:var(--text3)}
+.btn-login{width:100%;padding:13px;background:var(--accent);color:#0a0a0c;border:none;border-radius:8px;font-family:'Sora',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:.01em}
+.btn-login:hover{background:#f0d056;transform:translateY(-1px);box-shadow:0 8px 24px rgba(232,197,71,.25)}
+.errmsg{background:var(--red-dim);color:var(--red);border-radius:8px;padding:10px 14px;font-size:12px;margin-bottom:1rem;display:none;border:1px solid rgba(245,101,101,.25)}
+.errmsg.show{display:block}
+
+/* NAV */
+.nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 1.75rem;display:flex;align-items:center;justify-content:space-between;height:58px;position:sticky;top:0;z-index:100}
+.nav-logo{font-family:'Fraunces',serif;font-size:1.1rem;color:var(--accent);display:flex;align-items:center;gap:8px;font-weight:600;letter-spacing:-.01em}
+.nav-links{display:flex;gap:2px}
+.nl{color:var(--text2);padding:6px 13px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:500;transition:all .2s;border:none;background:none;font-family:'Sora',sans-serif;letter-spacing:.01em}
+.nl:hover{color:var(--text);background:var(--surface2)}
+.nl.active{color:var(--accent);background:rgba(232,197,71,.1)}
+.nr{display:flex;align-items:center;gap:10px}
+.nu{display:flex;align-items:center;gap:8px;color:var(--text2);font-size:12px}
+.nav-av{width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0a0a0c;cursor:pointer}
+.nrb{padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:.04em}
+.rb-admin{background:rgba(232,197,71,.15);color:var(--accent)}
+.rb-pust{background:rgba(62,207,142,.15);color:var(--green)}
+.rb-angg{background:rgba(99,179,237,.15);color:var(--blue)}
+.btn-out{background:var(--surface2);border:1px solid var(--border);color:var(--text2);padding:5px 13px;border-radius:7px;cursor:pointer;font-size:11px;font-family:'Sora',sans-serif;transition:all .2s;font-weight:500}
+.btn-out:hover{background:var(--surface3);border-color:var(--border2);color:var(--text)}
+
+/* PAGES */
+.page{display:none;padding:1.75rem 2rem}
+.page.active{display:block}
+
+/* COMMON */
+.btn{padding:8px 18px;border-radius:8px;border:none;cursor:pointer;font-family:'Sora',sans-serif;font-size:12px;font-weight:600;transition:all .2s;display:inline-flex;align-items:center;gap:6px;letter-spacing:.01em}
+.btn-primary{background:var(--text);color:var(--bg)}.btn-primary:hover{background:var(--accent);transform:translateY(-1px)}
+.btn-gold{background:var(--accent);color:#0a0a0c}.btn-gold:hover{background:#f0d056;box-shadow:0 4px 20px rgba(232,197,71,.3);transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--text2);border:1px solid var(--border)}.btn-outline:hover{background:var(--surface2);border-color:var(--border2);color:var(--text)}
+.btn-danger{background:var(--red-dim);color:var(--red);border:1px solid rgba(245,101,101,.25)}.btn-danger:hover{background:rgba(245,101,101,.2)}
+.btn-success{background:var(--green-dim);color:var(--green);border:1px solid rgba(62,207,142,.25)}.btn-success:hover{background:rgba(62,207,142,.2)}
+.btn-sm{padding:5px 12px;font-size:11px}
+.card{background:var(--surface);border-radius:14px;border:1px solid var(--border);padding:1.4rem}
+.sect{font-family:'Fraunces',serif;font-size:1.1rem;color:var(--text);margin-bottom:1.2rem;display:flex;align-items:center;gap:12px;font-weight:600;letter-spacing:-.01em}
+.sect::after{content:'';flex:1;height:1px;background:var(--border)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:10px 14px;font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;border-bottom:1px solid var(--border)}
+td{padding:11px 14px;font-size:12px;border-bottom:1px solid var(--border);color:var(--text2)}
+tr:last-child td{border:none}
+tr:hover td{background:var(--surface2);color:var(--text)}
+.pill{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:.04em}
+.pg{background:var(--green-dim);color:var(--green)}
+.py{background:var(--amber-dim);color:var(--amber)}
+.pr{background:var(--red-dim);color:var(--red)}
+.pb{background:var(--blue-dim);color:var(--blue)}
+.twrap{background:var(--surface);border-radius:14px;border:1px solid var(--border);overflow:hidden}
+.thead{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.thead h3{font-size:13px;font-weight:600;color:var(--text)}
+
+/* DASHBOARD */
+.hero{background:linear-gradient(135deg,#141416 0%,#1a1810 100%);border-radius:16px;padding:2.75rem;margin-bottom:1.75rem;position:relative;overflow:hidden;border:1px solid var(--border)}
+.hero::before{content:'';position:absolute;top:-80px;right:-80px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(232,197,71,.08) 0%,transparent 70%);pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:-40px;left:30%;width:200px;height:200px;background:radial-gradient(circle,rgba(62,207,142,.04) 0%,transparent 70%);pointer-events:none}
+.hero h1{font-family:'Fraunces',serif;font-size:2.2rem;color:var(--text);line-height:1.15;margin-bottom:.5rem;font-weight:600;letter-spacing:-.03em}
+.hero h1 em{color:var(--accent);font-style:normal}
+.hero p{color:var(--text2);font-size:.9rem;margin-bottom:1.75rem;font-weight:300}
+.hsrch{display:flex;background:var(--surface2);border-radius:10px;overflow:hidden;max-width:480px;border:1px solid var(--border2)}
+.hsrch input{flex:1;border:none;padding:12px 16px;font-size:13px;font-family:'Sora',sans-serif;outline:none;background:transparent;color:var(--text)}
+.hsrch input::placeholder{color:var(--text3)}
+.hsrch button{background:var(--accent);border:none;padding:12px 22px;font-family:'Sora',sans-serif;font-weight:600;font-size:13px;cursor:pointer;color:#0a0a0c;transition:background .2s}
+.hsrch button:hover{background:#f0d056}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.75rem}
+.sc{background:var(--surface);border-radius:14px;padding:1.25rem 1.4rem;border:1px solid var(--border);transition:border-color .2s}
+.sc:hover{border-color:var(--border2)}
+.snum{font-family:'Fraunces',serif;font-size:2rem;color:var(--text);font-weight:600;letter-spacing:-.03em;line-height:1}
+.slbl{font-size:11px;color:var(--text3);margin-top:6px;font-weight:400;letter-spacing:.02em}
+.strend{font-size:10px;color:var(--green);margin-top:4px;font-weight:500}
+.strend.w{color:var(--red)}
+.tcol{display:grid;grid-template-columns:1fr 290px;gap:1.25rem}
+.bkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:1rem;margin-bottom:1.75rem}
+.bk{background:var(--surface);border-radius:12px;overflow:hidden;border:1px solid var(--border);cursor:pointer;transition:all .2s}
+.bk:hover{transform:translateY(-3px);border-color:var(--border2);box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.bcov{height:108px;display:flex;align-items:center;justify-content:center;font-size:2rem;position:relative}
+.bc1{background:linear-gradient(135deg,#1a2535,#2c3e55)}
+.bc2{background:linear-gradient(135deg,#2a1008,#5c2810)}
+.bc3{background:linear-gradient(135deg,#0a2010,#1a5030)}
+.bc4{background:linear-gradient(135deg,#1a0c2a,#3a1c5c)}
+.bc5{background:linear-gradient(135deg,#150a05,#3c2015)}
+.bc6{background:linear-gradient(135deg,#08152a,#1c3560)}
+.bbadge{position:absolute;top:7px;right:7px;padding:3px 7px;border-radius:20px;font-size:9px;font-weight:600;letter-spacing:.04em;backdrop-filter:blur(4px)}
+.bav{background:rgba(62,207,142,.2);color:var(--green)}
+.bout{background:rgba(245,101,101,.2);color:var(--red)}
+.binfo{padding:.8rem .9rem}
+.btitle{font-weight:600;font-size:12px;line-height:1.35;margin-bottom:3px;color:var(--text)}
+.bauth{font-size:10px;color:var(--text3)}
+.bcat{font-size:9px;color:var(--accent2);font-weight:600;margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
+.act-card{background:var(--surface);border-radius:14px;border:1px solid var(--border);overflow:hidden}
+.act-item{padding:12px 14px;display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid var(--border);transition:background .15s}
+.act-item:last-child{border:none}
+.act-item:hover{background:var(--surface2)}
+.act-ico{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.ib{background:var(--blue-dim)}.ig{background:var(--green-dim)}.ia{background:var(--amber-dim)}.ir{background:var(--red-dim)}
+.act-txt{font-size:11px;color:var(--text2);line-height:1.5}
+.act-txt strong{font-weight:600;color:var(--text)}
+.act-time{font-size:10px;color:var(--text3);margin-top:2px}
+.fbtns{display:flex;gap:7px;flex-wrap:wrap}
+.fbtn{padding:5px 14px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);font-size:11px;cursor:pointer;transition:all .2s;color:var(--text2);font-family:'Sora',sans-serif;font-weight:500}
+.fbtn:hover,.fbtn.active{background:var(--accent);color:#0a0a0c;border-color:var(--accent);font-weight:600}
+
+/* BOOK DETAIL */
+.detail-back{display:inline-flex;align-items:center;gap:7px;color:var(--text3);font-size:13px;cursor:pointer;margin-bottom:1.75rem;border:1px solid var(--border);background:var(--surface);font-family:'Sora',sans-serif;padding:7px 14px;border-radius:8px;transition:all .2s}
+.detail-back:hover{background:var(--surface2);color:var(--text);border-color:var(--border2)}
+.detail-hero{display:grid;grid-template-columns:210px 1fr;gap:2.5rem;margin-bottom:2rem}
+.detail-cover{border-radius:16px;height:290px;display:flex;align-items:center;justify-content:center;font-size:5rem;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.detail-meta h1{font-family:'Fraunces',serif;font-size:1.9rem;line-height:1.15;margin-bottom:.5rem;font-weight:600;letter-spacing:-.03em}
+.detail-meta .author{font-size:.95rem;color:var(--text2);margin-bottom:1.2rem}
+.detail-tags{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:1.5rem}
+.dtag{padding:4px 12px;border-radius:20px;border:1px solid var(--border);font-size:11px;color:var(--text2);background:var(--surface2)}
+.detail-info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin-bottom:1.5rem}
+.di-item{background:var(--surface2);border-radius:10px;padding:.9rem 1.1rem;border:1px solid var(--border)}
+.di-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px;font-weight:600}
+.di-val{font-size:14px;font-weight:600;color:var(--text)}
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap}
+.detail-desc{font-size:13px;color:var(--text2);line-height:1.8;margin-bottom:1.5rem}
+.avail-indicator{display:flex;align-items:center;gap:9px;margin-bottom:1.5rem}
+.avail-dot{width:9px;height:9px;border-radius:50%}
+.dot-green{background:var(--green);box-shadow:0 0 6px rgba(62,207,142,.6)}
+.dot-red{background:var(--red);box-shadow:0 0 6px rgba(245,101,101,.6)}
+.dot-amber{background:var(--amber);box-shadow:0 0 6px rgba(246,173,85,.6)}
+.avail-text{font-size:13px;font-weight:600;color:var(--text)}
+.review-list{display:flex;flex-direction:column;gap:1rem}
+.review-item{padding:1.1rem 1.25rem;background:var(--surface2);border-radius:12px;border:1px solid var(--border)}
+.review-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.review-name{font-size:12px;font-weight:600;color:var(--text)}
+.stars{color:var(--accent);font-size:13px;letter-spacing:2px}
+.review-text{font-size:12px;color:var(--text2);line-height:1.6}
+
+/* BORROW FORM */
+.form-section{background:var(--surface);border-radius:14px;border:1px solid var(--border);padding:1.6rem;margin-bottom:1.25rem}
+.form-section h3{font-size:13px;font-weight:600;margin-bottom:1.25rem;padding-bottom:.9rem;border-bottom:1px solid var(--border);color:var(--text)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+.fg2{margin-bottom:1rem}
+.fg2 label{display:block;font-size:10px;font-weight:600;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.1em}
+.fg2 input,.fg2 select{width:100%;padding:10px 13px;border:1px solid var(--border);border-radius:8px;font-family:'Sora',sans-serif;font-size:13px;color:var(--text);background:var(--surface2);outline:none;transition:border-color .2s}
+.fg2 input:focus,.fg2 select:focus{border-color:var(--accent)}
+.fg2 input::placeholder{color:var(--text3)}
+.fg2 select option{background:var(--surface2)}
+.bk-summary{background:var(--surface2);border-radius:12px;padding:1.1rem 1.3rem;display:flex;align-items:center;gap:1.1rem;border:1px solid var(--border)}
+.bk-sum-cover{width:52px;height:72px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.6rem}
+.bk-sum-info h4{font-size:14px;font-weight:600;margin-bottom:4px;color:var(--text)}
+.bk-sum-info p{font-size:12px;color:var(--text2)}
+.fee-calc{background:var(--surface2);border-radius:12px;padding:1.1rem 1.3rem;border:1px solid rgba(232,197,71,.2)}
+.fee-row{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;color:var(--text2)}
+.fee-row.total{border-top:1px solid var(--border);margin-top:9px;padding-top:9px;font-weight:600;font-size:14px;color:var(--text)}
+.fee-row.total span:last-child{color:var(--accent)}
+.success-banner{background:var(--green-dim);border-radius:14px;border:1px solid rgba(62,207,142,.3);padding:1.75rem;text-align:center;margin-bottom:1.5rem}
+.success-banner .sico{font-size:2.5rem;margin-bottom:.6rem}
+.success-banner h3{font-family:'Fraunces',serif;font-size:1.3rem;color:var(--green);margin-bottom:.4rem;font-weight:600}
+.success-banner p{font-size:12px;color:rgba(62,207,142,.7)}
+.receipt{background:var(--surface2);border-radius:12px;border:1px solid var(--border);padding:1.3rem;margin-bottom:1.25rem}
+.receipt-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.receipt-row:last-child{border:none}
+.receipt-row span:first-child{color:var(--text3)}
+.receipt-row span:last-child{color:var(--text);font-weight:500}
+
+/* RETURN */
+.return-search{display:flex;gap:9px;margin-bottom:1.5rem}
+.return-search input{flex:1;padding:11px 14px;border:1px solid var(--border);border-radius:8px;font-family:'Sora',sans-serif;font-size:13px;color:var(--text);background:var(--surface2);outline:none}
+.return-search input:focus{border-color:var(--accent)}
+.return-search input::placeholder{color:var(--text3)}
+.return-card{background:var(--surface);border-radius:14px;border:1px solid var(--border);overflow:hidden;margin-bottom:1rem}
+.return-card-header{padding:1.1rem 1.3rem;background:var(--surface2);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.return-card-body{padding:1.1rem 1.3rem}
+.rcr{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid var(--border)}
+.rcr:last-child{border:none}
+.rcr span:first-child{color:var(--text3)}
+.rcr span:last-child{color:var(--text)}
+.fine-alert{background:var(--red-dim);border:1px solid rgba(245,101,101,.25);border-radius:10px;padding:1rem 1.2rem;display:flex;align-items:center;gap:11px;margin-bottom:1.25rem}
+.fine-ico{font-size:1.2rem}
+.fine-txt{font-size:12px;color:var(--red);line-height:1.6}
+.fine-txt strong{font-weight:600;font-size:13px}
+
+/* ACCESS DENIED */
+.denied{background:var(--surface);border-radius:14px;border:1px solid var(--border);padding:3.5rem;text-align:center;margin:2rem 0}
+.denied .di{font-size:2.2rem;margin-bottom:1.1rem}
+.denied h3{font-family:'Fraunces',serif;font-size:1.2rem;margin-bottom:.5rem;font-weight:600}
+.denied p{color:var(--text2);font-size:13px}
+
+/* PROFILE */
+.ph{display:flex;align-items:center;gap:1.1rem;margin-bottom:1.25rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border)}
+.pav{width:58px;height:58px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:1.3rem;color:#0a0a0c;font-weight:600}
+.prow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.prow:last-child{border:none}
+.prow span:first-child{color:var(--text3)}
+.prow span:last-child{color:var(--text);font-weight:500}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface3);color:var(--text);padding:12px 20px;border-radius:10px;font-size:12px;opacity:0;transition:all .3s;pointer-events:none;z-index:9999;border:1px solid var(--border2);font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translateY(-4px)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+
+/* PAGE ANIMATIONS */
+.page.active{animation:fadeUp .25s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+</style>
+
+<div id="loginScreen" class="screen active">
+<div class="lw">
+  <div class="ll">
+    <div><div class="brand">📚 Pustaka Digital</div><div class="brand-sub">Sistem Manajemen Perpustakaan</div></div>
+    <div class="bstk">
+      <div class="bsp" style="width:200px;background:#2c3e50">Laskar Pelangi</div>
+      <div class="bsp" style="width:220px;background:#8b3a0f">Bumi Manusia</div>
+      <div class="bsp" style="width:180px;background:#1a472a">Atomic Habits</div>
+      <div class="bsp" style="width:235px;background:#4a2c6b">Sapiens — Yuval Noah Harari</div>
+      <div class="bsp" style="width:195px;background:#b8860b;color:#1a1208">Filosofi Teras</div>
+      <div class="bsp" style="width:215px;background:#1c3557">Negeri 5 Menara</div>
+    </div>
+    <div class="lquote">"A reader lives a thousand lives before he dies." — G.R.R. Martin</div>
+  </div>
+  <div class="lr">
+    <h2>Masuk ke Akun</h2>
+    <p>Pilih peran dan masukkan kredensial Anda</p>
+    <div class="hint"><strong>Demo:</strong> Email & password apapun. Pilih peran untuk tampilan berbeda.</div>
+    <div class="role-sel">
+      <div class="rb sel" onclick="selRole(this,'Admin')"><span class="ri">👑</span><div class="rn">Admin</div></div>
+      <div class="rb" onclick="selRole(this,'Pustakawan')"><span class="ri">📖</span><div class="rn">Pustakawan</div></div>
+      <div class="rb" onclick="selRole(this,'Anggota')"><span class="ri">👤</span><div class="rn">Anggota</div></div>
+    </div>
+    <div class="errmsg" id="errMsg">Email dan password wajib diisi.</div>
+    <div class="fg"><label>Email</label><input type="email" id="emailIn" placeholder="contoh@pustaka.id"></div>
+    <div class="fg"><label>Password</label><input type="password" id="passIn" placeholder="Masukkan password"></div>
+    <button class="btn-login" onclick="doLogin()">Masuk</button>
+  </div>
+</div>
+</div>
+
+<div id="appScreen" class="screen" style="position:relative">
+<nav class="nav">
+  <div class="nav-logo">📚 Pustaka Digital</div>
+  <div class="nav-links" id="navLinks"></div>
+  <div class="nr">
+    <div class="nu"><span id="navName" style="font-size:12px"></span><span class="nrb" id="navRB"></span></div>
+    <div class="nav-av" id="navAv"></div>
+    <button class="btn-out" onclick="doLogout()">Keluar</button>
+  </div>
+</nav>
+
+<!-- DASHBOARD -->
+<div id="pgDashboard" class="page active">
+  <div class="hero">
+    <h1>Selamat datang, <em id="heroName"></em></h1>
+    <p id="heroDesc"></p>
+    <div class="hsrch">
+      <input type="text" id="srchIn" placeholder="Cari judul, pengarang, ISBN...">
+      <button onclick="doSearch()">Cari</button>
+    </div>
+  </div>
+  <div class="stats" id="statsRow"></div>
+  <div class="sect">Buku Populer</div>
+  <div class="bkgrid" id="dashBooks"></div>
+  <div class="tcol">
+    <div class="twrap">
+      <div class="thead"><h3>Peminjaman Terbaru</h3><button class="btn btn-outline btn-sm" onclick="showPage('pgCirculation')">Lihat Semua</button></div>
+      <table><thead><tr><th>Anggota</th><th>Buku</th><th>Kembali</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Dewi Sartika</td><td>Laskar Pelangi</td><td>26 Apr</td><td><span class="pill pg">Aktif</span></td></tr>
+        <tr><td>Rudi Hartono</td><td>Sapiens</td><td>24 Apr</td><td><span class="pill py">Hampir</span></td></tr>
+        <tr><td>Siti Rahayu</td><td>Bumi Manusia</td><td>19 Apr</td><td><span class="pill pr">Terlambat</span></td></tr>
+        <tr><td>Budi Santoso</td><td>Atomic Habits</td><td>29 Apr</td><td><span class="pill pg">Aktif</span></td></tr>
+      </tbody></table>
+    </div>
+    <div class="act-card">
+      <div class="thead"><h3>Aktivitas</h3></div>
+      <div class="act-item"><div class="act-ico ig">✓</div><div><div class="act-txt"><strong>Siti</strong> kembalikan Filosofi Teras</div><div class="act-time">5 mnt lalu</div></div></div>
+      <div class="act-item"><div class="act-ico ib">📖</div><div><div class="act-txt"><strong>Budi</strong> pinjam Atomic Habits</div><div class="act-time">23 mnt lalu</div></div></div>
+      <div class="act-item"><div class="act-ico ia">👤</div><div><div class="act-txt">Anggota baru <strong>Maya Putri</strong></div><div class="act-time">1 jam lalu</div></div></div>
+      <div class="act-item"><div class="act-ico ir">⚠</div><div><div class="act-txt">3 anggota terlambat</div><div class="act-time">2 jam lalu</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- KATALOG -->
+<div id="pgCatalog" class="page">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem">
+    <div><h2 style="font-family:'Playfair Display',serif;font-size:1.4rem">Katalog Buku</h2><p style="color:var(--muted);font-size:12px;margin-top:3px">4.872 judul tersedia</p></div>
+    <div id="catActions"></div>
+  </div>
+  <div class="fbtns" style="margin-bottom:1.2rem">
+    <button class="fbtn active" onclick="setF(this)">Semua</button>
+    <button class="fbtn" onclick="setF(this)">Fiksi</button>
+    <button class="fbtn" onclick="setF(this)">Non-Fiksi</button>
+    <button class="fbtn" onclick="setF(this)">Sains</button>
+    <button class="fbtn" onclick="setF(this)">Sejarah</button>
+    <button class="fbtn" onclick="setF(this)">Filsafat</button>
+  </div>
+  <div class="bkgrid" id="catBooks"></div>
+</div>
+
+<!-- DETAIL BUKU -->
+<div id="pgDetail" class="page">
+  <button class="detail-back" onclick="goBack()" id="detailBackBtn">← Kembali</button>
+  <div class="detail-hero">
+    <div class="detail-cover" id="detCover"></div>
+    <div class="detail-meta">
+      <h1 id="detTitle"></h1>
+      <div class="author" id="detAuthor"></div>
+      <div class="detail-tags" id="detTags"></div>
+      <div class="avail-indicator">
+        <div class="avail-dot" id="detDot"></div>
+        <div class="avail-text" id="detAvailText"></div>
+        <span id="detStock" style="font-size:12px;color:var(--muted);margin-left:4px"></span>
+      </div>
+      <div class="detail-info-grid" id="detInfoGrid"></div>
+      <div class="detail-actions" id="detActions"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:1.2rem">
+    <div class="sect">Deskripsi</div>
+    <div class="detail-desc" id="detDesc"></div>
+  </div>
+  <div class="card">
+    <div class="sect">Ulasan Pembaca</div>
+    <div class="review-list" id="detReviews"></div>
+  </div>
+</div>
+
+<!-- FORM PINJAM -->
+<div id="pgBorrow" class="page">
+  <button class="detail-back" onclick="showPage('pgDetail')">← Kembali ke Detail Buku</button>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+    <div><h2 style="font-family:'Playfair Display',serif;font-size:1.4rem">Form Peminjaman</h2><p style="color:var(--muted);font-size:12px;margin-top:3px">Isi data peminjaman buku</p></div>
+  </div>
+  <div id="borrowSuccess" style="display:none">
+    <div class="success-banner">
+      <div class="sico">✅</div>
+      <h3>Peminjaman Berhasil!</h3>
+      <p id="borrowSuccessMsg"></p>
+    </div>
+    <div class="receipt" id="borrowReceipt"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-primary" onclick="showPage('pgCatalog')">Kembali ke Katalog</button>
+      <button class="btn btn-outline" onclick="showPage('pgCirculation')">Lihat Sirkulasi</button>
+    </div>
+  </div>
+  <div id="borrowForm">
+    <div class="form-section">
+      <h3>Buku yang Dipinjam</h3>
+      <div class="bk-summary" id="borrowBookSum"></div>
+    </div>
+    <div class="form-section">
+      <h3>Data Peminjam</h3>
+      <div class="fgrid">
+        <div class="fg2"><label>Nama Anggota</label><input type="text" id="borrName" placeholder="Nama lengkap"></div>
+        <div class="fg2"><label>ID Anggota</label><input type="text" id="borrId" placeholder="LIB-2024-XXX"></div>
+      </div>
+      <div class="fgrid">
+        <div class="fg2"><label>Tanggal Pinjam</label><input type="date" id="borrFrom"></div>
+        <div class="fg2"><label>Durasi Pinjam</label>
+          <select id="borrDur" onchange="calcFee()">
+            <option value="7">7 hari</option>
+            <option value="14" selected>14 hari</option>
+            <option value="21">21 hari</option>
+            <option value="30">30 hari</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg2"><label>Catatan</label><input type="text" placeholder="Opsional"></div>
+    </div>
+    <div class="fee-calc" id="feeCalc">
+      <div class="fee-row"><span>Buku</span><span id="fcBook">-</span></div>
+      <div class="fee-row"><span>Tanggal kembali</span><span id="fcReturn">-</span></div>
+      <div class="fee-row"><span>Biaya admin</span><span>Rp 0</span></div>
+      <div class="fee-row total"><span>Deposit (refundable)</span><span id="fcDeposit">Rp 5.000</span></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:1.2rem">
+      <button class="btn btn-primary" onclick="submitBorrow()">Konfirmasi Peminjaman</button>
+      <button class="btn btn-outline" onclick="showPage('pgDetail')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- FORM PENGEMBALIAN -->
+<div id="pgReturn" class="page">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+    <div><h2 style="font-family:'Playfair Display',serif;font-size:1.4rem">Pengembalian Buku</h2><p style="color:var(--muted);font-size:12px;margin-top:3px">Proses pengembalian buku</p></div>
+  </div>
+  <div id="returnSuccess" style="display:none">
+    <div class="success-banner">
+      <div class="sico">🎉</div>
+      <h3>Pengembalian Berhasil!</h3>
+      <p id="retSuccessMsg"></p>
+    </div>
+    <div class="receipt" id="retReceipt"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-primary" onclick="resetReturn()">Proses Pengembalian Lain</button>
+      <button class="btn btn-outline" onclick="showPage('pgCirculation')">Lihat Sirkulasi</button>
+    </div>
+  </div>
+  <div id="returnForm">
+    <div class="form-section">
+      <h3>Cari Data Peminjaman</h3>
+      <div class="return-search">
+        <input type="text" id="retSearch" placeholder="Cari ID transaksi, nama anggota, atau judul buku...">
+        <button class="btn btn-primary" onclick="doReturnSearch()">Cari</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted)">Contoh: coba ketik "dewi", "laskar", atau "C001"</p>
+    </div>
+    <div id="retResults"></div>
+  </div>
+</div>
+
+<!-- SIRKULASI -->
+<div id="pgCirculation" class="page">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem">
+    <div><h2 style="font-family:'Playfair Display',serif;font-size:1.4rem">Sirkulasi Buku</h2></div>
+    <div id="circActions"></div>
+  </div>
+  <div id="circContent"></div>
+</div>
+
+<!-- ANGGOTA -->
+<div id="pgMembers" class="page">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem">
+    <div><h2 style="font-family:'Playfair Display',serif;font-size:1.4rem">Data Anggota</h2></div>
+    <div id="membActions"></div>
+  </div>
+  <div id="membContent"></div>
+</div>
+
+<!-- PROFIL -->
+<div id="pgProfile" class="page">
+  <h2 style="font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:1.2rem">Profil Saya</h2>
+  <div class="card" style="margin-bottom:1.2rem">
+    <div class="ph">
+      <div class="pav" id="profAv"></div>
+      <div><div style="font-family:'Playfair Display',serif;font-size:1.1rem" id="profName"></div><div style="font-size:12px;color:var(--muted);margin-top:2px" id="profRole"></div></div>
+    </div>
+    <div class="prow"><span>Email</span><span id="profEmail"></span></div>
+    <div class="prow"><span>ID Anggota</span><span>LIB-2026-001</span></div>
+    <div class="prow"><span>Bergabung</span><span>Januari 2024</span></div>
+    <div class="prow"><span>Status</span><span><span class="pill pg">Aktif</span></span></div>
+  </div>
+  <div id="profBooks"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+var role='Admin',userEmail='',selRoleVal='Admin',prevPage='pgCatalog';
+var BOOKS=[
+  {id:1,title:'Laskar Pelangi',author:'Andrea Hirata',cat:'Fiksi',cover:'bc1',icon:'📘',avail:true,stock:3,total:5,isbn:'978-979-21-1086-0',year:2005,publisher:'Bentang Pustaka',pages:529,desc:'Kisah persahabatan 10 anak Belitung yang berjuang mendapatkan pendidikan meski dalam keterbatasan. Novel ini menjadi salah satu karya sastra Indonesia paling berpengaruh.',reviews:[{name:'Dewi S.',stars:5,text:'Novel yang sangat menginspirasi! Membawa air mata dan tawa sekaligus.'},{name:'Rudi H.',stars:5,text:'Wajib dibaca setiap orang Indonesia. Luar biasa.'}]},
+  {id:2,title:'Bumi Manusia',author:'Pramoedya Ananta Toer',cat:'Sastra',cover:'bc2',icon:'📙',avail:false,stock:0,total:3,isbn:'978-979-22-5190-1',year:1980,publisher:'Hasta Mitra',pages:535,desc:'Tetralogi Buru yang monumental. Kisah Minke, pemuda pribumi terpelajar di masa kolonial Belanda yang berjuang untuk cinta dan martabat bangsanya.',reviews:[{name:'Siti R.',stars:5,text:'Mahakarya sastra Indonesia. Pramoedya benar-benar jenius.'},{name:'Ahmad F.',stars:4,text:'Agak berat namun sangat mencerahkan perspektif sejarah.'}]},
+  {id:3,title:'Atomic Habits',author:'James Clear',cat:'Pengembangan Diri',cover:'bc3',icon:'📗',avail:true,stock:4,total:6,isbn:'978-0-7352-1129-2',year:2018,publisher:'Avery',pages:319,desc:'Panduan praktis membangun kebiasaan baik dan menghilangkan kebiasaan buruk. James Clear menjelaskan sistem 1% perbaikan yang mengubah hidup.',reviews:[{name:'Budi S.',stars:5,text:'Buku ini benar-benar mengubah cara saya memandang kebiasaan.'},{name:'Rina A.',stars:4,text:'Sangat praktis dan mudah dipahami. Rekomendasi!'}]},
+  {id:4,title:'Sapiens',author:'Yuval Noah Harari',cat:'Sejarah',cover:'bc4',icon:'📓',avail:true,stock:2,total:4,isbn:'978-0-06-231609-7',year:2011,publisher:'Harper',pages:443,desc:'Perjalanan umat manusia dari zaman batu hingga era modern. Harari menjelaskan bagaimana Homo sapiens menjadi spesies yang mendominasi bumi.',reviews:[{name:'Maya P.',stars:5,text:'Perspektif yang membuka pikiran. Bacaan wajib!'},{name:'Hendra W.',stars:4,text:'Sangat informatif meski beberapa bagian bisa diperdebatkan.'}]},
+  {id:5,title:'Negeri 5 Menara',author:'Ahmad Fuadi',cat:'Fiksi',cover:'bc5',icon:'📕',avail:false,stock:0,total:3,isbn:'978-979-22-4861-1',year:2009,publisher:'Gramedia',pages:423,desc:'Kisah inspiratif Alif dan sahabatnya di Pesantren Madani. Dengan mantra "man jadda wa jadda", mereka membuktikan mimpi dapat diraih.',reviews:[{name:'Dewi S.',stars:5,text:'Motivasi tinggi! Bikin semangat meraih mimpi.'},{name:'Rudi H.',stars:4,text:'Cerita yang mengalir dan menginspirasi.'}]},
+  {id:6,title:'Filosofi Teras',author:'Henry Manampiring',cat:'Filsafat',cover:'bc6',icon:'📔',avail:true,stock:5,total:5,isbn:'978-623-00-0497-8',year:2018,publisher:'Kompas',pages:264,desc:'Pengantar Stoisisme dalam bahasa Indonesia yang segar. Buku ini menjelaskan bagaimana filosofi Yunani-Romawi kuno relevan untuk mengatasi stres dan kecemasan masa kini.',reviews:[{name:'Rina A.',stars:5,text:'Sangat relevan untuk kehidupan sehari-hari.'},{name:'Budi S.',stars:5,text:'Cara penyampaiannya ringan tapi isinya dalam.'}]},
+  {id:7,title:'A Brief History of Time',author:'Stephen Hawking',cat:'Sains',cover:'bc1',icon:'🔬',avail:true,stock:2,total:3,isbn:'978-0-553-38016-3',year:1988,publisher:'Bantam Books',pages:212,desc:'Hawking menjelaskan konsep-konsep fisika modern—lubang hitam, big bang, perjalanan waktu—dengan bahasa yang dapat dipahami oleh pembaca awam.',reviews:[{name:'Hendra W.',stars:5,text:'Hawking adalah jenius yang bisa membuat sains terasa dekat.'},{name:'Maya P.',stars:4,text:'Butuh beberapa kali baca tapi sangat berharga.'}]},
+  {id:8,title:'Siddhartha',author:'Hermann Hesse',cat:'Filsafat',cover:'bc3',icon:'🌿',avail:false,stock:0,total:2,isbn:'978-0-553-20884-3',year:1922,publisher:'New Directions',pages:152,desc:'Perjalanan spiritual Siddhartha mencari pencerahan. Novel klasik yang menggabungkan pengaruh Buddha dan pemikiran Barat dalam narasi yang indah.',reviews:[{name:'Siti R.',stars:5,text:'Salah satu novel paling berpengaruh dalam hidup saya.'},{name:'Ahmad F.',stars:5,text:'Bahasa yang puitis dan makna yang dalam.'}]}
+];
+var CIRC=[
+  {id:'C001',member:'Dewi Sartika',membId:'LIB-2024-001',book:'Laskar Pelangi',bookId:1,from:'12 Apr 2026',ret:'26 Apr 2026',fine:0,status:'Aktif'},
+  {id:'C002',member:'Rudi Hartono',membId:'LIB-2024-002',book:'Sapiens',bookId:4,from:'10 Apr 2026',ret:'24 Apr 2026',fine:0,status:'Hampir'},
+  {id:'C003',member:'Siti Rahayu',membId:'LIB-2024-003',book:'Bumi Manusia',bookId:2,from:'5 Apr 2026',ret:'19 Apr 2026',fine:2000,status:'Terlambat'},
+  {id:'C004',member:'Budi Santoso',membId:'LIB-2024-004',book:'Atomic Habits',bookId:3,from:'15 Apr 2026',ret:'29 Apr 2026',fine:0,status:'Aktif'},
+  {id:'C005',member:'Rina Agustina',membId:'LIB-2024-005',book:'Negeri 5 Menara',bookId:5,from:'14 Apr 2026',ret:'28 Apr 2026',fine:0,status:'Aktif'},
+  {id:'C006',member:'Hendra Wijaya',membId:'LIB-2024-006',book:'Siddhartha',bookId:8,from:'1 Apr 2026',ret:'15 Apr 2026',fine:8000,status:'Terlambat'}
+];
+var currentBook=null;
+
+function selRole(btn,r){document.querySelectorAll('.rb').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');selRoleVal=r;}
+function doLogin(){
+  var e=document.getElementById('emailIn').value.trim(),p=document.getElementById('passIn').value.trim(),err=document.getElementById('errMsg');
+  if(!e||!p){err.classList.add('show');return;}
+  err.classList.remove('show');
+  role=selRoleVal;userEmail=e;
+  buildApp();
+  document.getElementById('loginScreen').classList.remove('active');
+  document.getElementById('appScreen').classList.add('active');
+}
+function doLogout(){document.getElementById('appScreen').classList.remove('active');document.getElementById('loginScreen').classList.add('active');document.getElementById('emailIn').value='';document.getElementById('passIn').value='';}
+function getInit(e){return e.split('@')[0].substring(0,2).toUpperCase();}
+function getName(e){return e.split('@')[0];}
+
+function buildApp(){
+  var init=getInit(userEmail),name=getName(userEmail);
+  document.getElementById('navAv').textContent=init;
+  document.getElementById('navName').textContent=name;
+  var rb=document.getElementById('navRB');
+  rb.textContent=role;rb.className='nrb '+(role==='Admin'?'rb-admin':role==='Pustakawan'?'rb-pust':'rb-angg');
+  document.getElementById('heroName').textContent=name+'!';
+  document.getElementById('heroDesc').textContent=role==='Admin'?'Panel Admin — kelola seluruh sistem perpustakaan':role==='Pustakawan'?'Panel Pustakawan — kelola koleksi dan sirkulasi':'Selamat datang, temukan buku favoritmu hari ini';
+  document.getElementById('profAv').textContent=init;
+  document.getElementById('profName').textContent=name;
+  document.getElementById('profRole').textContent=role;
+  document.getElementById('profEmail').textContent=userEmail;
+  buildNav();buildStats();buildBooks();buildRoleSpecific();
+  setDateDefaults();
+  showPage('pgDashboard');
+}
+
+function buildNav(){
+  var nl=document.getElementById('navLinks');
+  var pages={Admin:['pgDashboard','pgCatalog','pgMembers','pgCirculation','pgReturn','pgProfile'],Pustakawan:['pgDashboard','pgCatalog','pgCirculation','pgReturn','pgProfile'],Anggota:['pgDashboard','pgCatalog','pgProfile']};
+  var labels={pgDashboard:'Beranda',pgCatalog:'Katalog',pgMembers:'Anggota',pgCirculation:'Sirkulasi',pgReturn:'Pengembalian',pgProfile:'Profil'};
+  nl.innerHTML='';
+  (pages[role]||pages.Anggota).forEach(function(p){
+    var b=document.createElement('button');b.className='nl';b.textContent=labels[p];b.dataset.page=p;
+    b.onclick=function(){showPage(p)};nl.appendChild(b);
+  });
+}
+
+function buildStats(){
+  var s={Admin:[{n:'4.872',l:'Total Koleksi',t:'+24 bulan ini'},{n:'1.245',l:'Anggota Aktif',t:'+12 minggu ini'},{n:'318',l:'Buku Dipinjam',t:'87 jatuh tempo',w:false},{n:'23',l:'Terlambat',t:'Perlu tindakan',w:true}],
+    Pustakawan:[{n:'4.872',l:'Total Koleksi',t:'+24 bulan ini'},{n:'318',l:'Dipinjam',t:'aktif'},{n:'23',l:'Terlambat',t:'Perlu tindakan',w:true},{n:'87',l:'Jatuh Tempo',t:'7 hari ke depan'}],
+    Anggota:[{n:'3',l:'Buku Dipinjam',t:'dari maks 5'},{n:'28',l:'Total Dipinjam',t:'sepanjang masa'},{n:'0',l:'Denda',t:'semua lunas'},{n:'14',l:'Di Wishlist',t:'belum tersedia'}]};
+  var row=document.getElementById('statsRow');row.innerHTML='';
+  (s[role]||s.Anggota).forEach(function(x){row.innerHTML+='<div class="sc"><div class="snum">'+x.n+'</div><div class="slbl">'+x.l+'</div><div class="strend'+(x.w?' w':'')+'">'+x.t+'</div></div>';});
+}
+
+function buildBooks(){
+  var html=BOOKS.map(function(b){
+    return '<div class="bk" onclick="openDetail('+b.id+',\'pgDashboard\')"><div class="bcov '+b.cover+'">'+b.icon+'<span class="bbadge '+(b.avail?'bav':'bout')+'">'+(b.avail?'Tersedia':'Dipinjam')+'</span></div><div class="binfo"><div class="btitle">'+b.title+'</div><div class="bauth">'+b.author+'</div><div class="bcat">'+b.cat+'</div></div></div>';
+  }).join('');
+  document.getElementById('dashBooks').innerHTML=html;
+  document.getElementById('catBooks').innerHTML=html;
+}
+
+function buildRoleSpecific(){
+  var ca=document.getElementById('catActions');
+  var circ=document.getElementById('circContent');
+  var circA=document.getElementById('circActions');
+  var membA=document.getElementById('membActions');
+  var membC=document.getElementById('membContent');
+  var pb=document.getElementById('profBooks');
+
+  if(role==='Admin'||role==='Pustakawan'){
+    ca.innerHTML='<button class="btn btn-primary btn-sm" onclick="showToast(\'Fitur tambah buku tersedia\')">+ Tambah Buku</button>';
+    circA.innerHTML='<div style="display:flex;gap:7px"><button class="btn btn-gold btn-sm" onclick="showPage(\'pgBorrow\')">+ Pinjam Buku</button><button class="btn btn-success btn-sm" onclick="showPage(\'pgReturn\')">Kembalikan</button></div>';
+    circ.innerHTML=buildCircTable();
+    pb.innerHTML='';
+  } else {
+    ca.innerHTML='';circA.innerHTML='';
+    circ.innerHTML='<div class="denied"><div class="di">🔒</div><h3>Akses Terbatas</h3><p>Halaman sirkulasi hanya untuk pustakawan dan admin.</p></div>';
+    pb.innerHTML='<div class="twrap"><div class="thead"><h3>Buku Saya yang Dipinjam</h3></div><table><thead><tr><th>Buku</th><th>Tgl Pinjam</th><th>Tgl Kembali</th><th>Status</th></tr></thead><tbody><tr><td>Atomic Habits</td><td>15 Apr 2026</td><td>29 Apr 2026</td><td><span class="pill pg">Aktif</span></td></tr><tr><td>Sapiens</td><td>10 Apr 2026</td><td>24 Apr 2026</td><td><span class="pill py">Hampir Jatuh</span></td></tr></tbody></table></div>';
+  }
+
+  if(role==='Admin'){
+    membA.innerHTML='<button class="btn btn-primary btn-sm" onclick="showToast(\'Fitur tambah anggota tersedia\')">+ Tambah Anggota</button>';
+    membC.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:.9rem">'+
+      [['DS','Dewi Sartika','LIB-2024-001','av1',12,48],['RH','Rudi Hartono','LIB-2024-002','av2',3,21],['SR','Siti Rahayu','LIB-2024-003','av3',0,35],['BS','Budi Santoso','LIB-2024-004','av4',2,17],['RA','Rina Agustina','LIB-2024-005','av5',1,29]].map(function(m){
+        return '<div class="card" style="text-align:center"><div style="width:46px;height:46px;border-radius:50%;margin:0 auto 9px;display:flex;align-items:center;justify-content:center;font-family:\'Playfair Display\',serif;font-size:.95rem;font-weight:600;background:'+({av1:'#e8f0fe',av2:'#e6f4ea',av3:'#fef7e0',av4:'#fce8e6',av5:'#ede7f6'}[m[3]])+';color:'+({av1:'#1a73e8',av2:'#0f9d58',av3:'#f9ab00',av4:'#d93025',av5:'#7b1fa2'}[m[3]])+'">'+m[0]+'</div><div style="font-weight:500;font-size:13px">'+m[1]+'</div><div style="font-size:10px;color:var(--muted);margin-bottom:8px">'+m[2]+'</div><div style="display:flex;justify-content:center;gap:14px"><div style="text-align:center"><div style="font-size:15px;font-weight:500">'+m[4]+'</div><div style="font-size:10px;color:var(--muted)">Dipinjam</div></div><div style="text-align:center"><div style="font-size:15px;font-weight:500">'+m[5]+'</div><div style="font-size:10px;color:var(--muted)">Total</div></div></div></div>';
+      }).join('')+'</div>';
+  } else {
+    membA.innerHTML='';
+    membC.innerHTML='<div class="denied"><div class="di">🔒</div><h3>Akses Terbatas</h3><p>Halaman anggota hanya untuk admin.</p></div>';
+  }
+}
+
+function buildCircTable(){
+  return '<div class="twrap"><div class="thead"><h3>Peminjaman Aktif</h3><div style="display:flex;gap:6px"><button class="btn btn-outline btn-sm">Export</button></div></div>'+
+    '<table><thead><tr><th>ID</th><th>Anggota</th><th>Buku</th><th>Tgl Kembali</th><th>Denda</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+
+    CIRC.map(function(c){
+      var sp=c.status==='Aktif'?'pg':c.status==='Hampir'?'py':'pr';
+      return '<tr><td>#'+c.id+'</td><td>'+c.member+'</td><td>'+c.book+'</td><td>'+c.ret+'</td><td>'+(c.fine?'Rp '+c.fine.toLocaleString():'Rp 0')+'</td><td><span class="pill '+sp+'">'+c.status+'</span></td><td><button class="btn btn-success btn-sm" onclick="openReturnById(\''+c.id+'\')">Kembalikan</button></td></tr>';
+    }).join('')+'</tbody></table></div>';
+}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nl').forEach(function(l){l.classList.toggle('active',l.dataset.page===id);});
+}
+
+function openDetail(bookId,from){
+  prevPage=from||'pgCatalog';
+  var b=BOOKS.find(function(x){return x.id===bookId;});
+  if(!b)return;
+  currentBook=b;
+  document.getElementById('detailBackBtn').textContent='← Kembali ke '+(prevPage==='pgDashboard'?'Beranda':'Katalog');
+  document.getElementById('detCover').className='detail-cover '+b.cover;
+  document.getElementById('detCover').textContent=b.icon;
+  document.getElementById('detTitle').textContent=b.title;
+  document.getElementById('detAuthor').textContent=b.author;
+  document.getElementById('detTags').innerHTML='<span class="dtag">'+b.cat+'</span><span class="dtag">'+b.year+'</span><span class="dtag">'+b.publisher+'</span>';
+  var dot=document.getElementById('detDot');
+  dot.className='avail-dot '+(b.avail?'dot-green':b.stock===0?'dot-red':'dot-amber');
+  document.getElementById('detAvailText').textContent=b.avail?'Tersedia untuk dipinjam':'Sedang tidak tersedia';
+  document.getElementById('detStock').textContent='('+b.stock+' dari '+b.total+' tersedia)';
+  document.getElementById('detInfoGrid').innerHTML='<div class="di-item"><div class="di-label">ISBN</div><div class="di-val" style="font-size:11px">'+b.isbn+'</div></div><div class="di-item"><div class="di-label">Halaman</div><div class="di-val">'+b.pages+' hal</div></div><div class="di-item"><div class="di-label">Tahun</div><div class="di-val">'+b.year+'</div></div>';
+  var acts='<button class="btn btn-outline" onclick="showPage(\'pgCatalog\')">← Katalog</button>';
+  if(role==='Anggota'||role==='Pustakawan'||role==='Admin'){
+    if(b.avail){acts+='<button class="btn btn-gold" onclick="openBorrow('+b.id+')">📖 Pinjam Buku</button>';}
+    else{acts+='<button class="btn btn-outline" style="cursor:not-allowed;opacity:.5">Tidak Tersedia</button><button class="btn btn-outline">🔔 Notifikasi</button>';}
+  }
+  document.getElementById('detActions').innerHTML=acts;
+  document.getElementById('detDesc').textContent=b.desc;
+  document.getElementById('detReviews').innerHTML=b.reviews.map(function(r){
+    return '<div class="review-item"><div class="review-header"><span class="review-name">'+r.name+'</span><span class="stars">'+('★'.repeat(r.stars))+'</span></div><div class="review-text">'+r.text+'</div></div>';
+  }).join('');
+  showPage('pgDetail');
+}
+
+function goBack(){showPage(prevPage);}
+
+function openBorrow(bookId){
+  var b=BOOKS.find(function(x){return x.id===bookId;});
+  if(!b)return;
+  currentBook=b;
+  document.getElementById('borrowSuccess').style.display='none';
+  document.getElementById('borrowForm').style.display='block';
+  document.getElementById('borrowBookSum').innerHTML='<div class="bk-sum-cover '+b.cover+'">'+b.icon+'</div><div class="bk-sum-info"><h4>'+b.title+'</h4><p>'+b.author+' · '+b.cat+'</p><p style="margin-top:4px;font-size:11px;color:var(--sage)">Stok tersedia: '+b.stock+' eksemplar</p></div>';
+  if(role==='Anggota'){document.getElementById('borrName').value=getName(userEmail);document.getElementById('borrId').value='LIB-2026-001';}
+  calcFee();
+  showPage('pgBorrow');
+}
+
+function setDateDefaults(){
+  var t=new Date(),s=t.toISOString().split('T')[0];
+  var di=document.getElementById('borrFrom');if(di)di.value=s;
+  calcFee();
+}
+
+function calcFee(){
+  var from=document.getElementById('borrFrom');if(!from)return;
+  var d=new Date(from.value||Date.now()),dur=parseInt(document.getElementById('borrDur').value||14);
+  var ret=new Date(d.getTime()+dur*86400000);
+  var opts={day:'2-digit',month:'short',year:'numeric'};
+  document.getElementById('fcBook').textContent=currentBook?currentBook.title:'-';
+  document.getElementById('fcReturn').textContent=ret.toLocaleDateString('id-ID',opts);
+}
+
+function submitBorrow(){
+  var name=document.getElementById('borrName').value.trim(),id=document.getElementById('borrId').value.trim();
+  if(!name||!id){showToast('Nama dan ID anggota wajib diisi');return;}
+  var from=document.getElementById('borrFrom').value,dur=parseInt(document.getElementById('borrDur').value||14);
+  var retD=new Date(new Date(from).getTime()+dur*86400000);
+  var opts={day:'2-digit',month:'short',year:'numeric'};
+  var retStr=retD.toLocaleDateString('id-ID',opts);
+  var txId='C00'+(CIRC.length+1);
+  document.getElementById('borrowSuccessMsg').textContent='Buku "'+currentBook.title+'" berhasil dipinjam oleh '+name+'.';
+  document.getElementById('borrowReceipt').innerHTML='<div class="receipt-row"><span>ID Transaksi</span><span>#'+txId+'</span></div><div class="receipt-row"><span>Buku</span><span>'+currentBook.title+'</span></div><div class="receipt-row"><span>Peminjam</span><span>'+name+'</span></div><div class="receipt-row"><span>ID Anggota</span><span>'+id+'</span></div><div class="receipt-row"><span>Tanggal Pinjam</span><span>'+new Date(from).toLocaleDateString('id-ID',opts)+'</span></div><div class="receipt-row"><span>Tanggal Kembali</span><span>'+retStr+'</span></div><div class="receipt-row"><span>Status</span><span><span class="pill pg">Aktif</span></span></div>';
+  document.getElementById('borrowSuccess').style.display='block';
+  document.getElementById('borrowForm').style.display='none';
+}
+
+function doReturnSearch(){
+  var q=document.getElementById('retSearch').value.trim().toLowerCase();
+  var res=document.getElementById('retResults');
+  if(!q){res.innerHTML='';return;}
+  var found=CIRC.filter(function(c){return c.member.toLowerCase().includes(q)||c.book.toLowerCase().includes(q)||c.id.toLowerCase().includes(q);});
+  if(!found.length){res.innerHTML='<p style="color:var(--muted);font-size:13px;padding:1rem 0">Tidak ditemukan. Coba kata kunci lain.</p>';return;}
+  res.innerHTML=found.map(function(c){
+    var sp=c.status==='Aktif'?'pg':c.status==='Hampir'?'py':'pr';
+    var fineHtml=c.fine?'<div class="fine-alert"><div class="fine-ico">⚠️</div><div class="fine-txt"><strong>Denda: Rp '+c.fine.toLocaleString()+'</strong><br>Harap dibayar saat pengembalian.</div></div>':'';
+    return '<div class="return-card"><div class="return-card-header"><div><strong style="font-size:13px">#'+c.id+' — '+c.book+'</strong><div style="font-size:11px;color:var(--muted);margin-top:2px">'+c.member+' · '+c.membId+'</div></div><span class="pill '+sp+'">'+c.status+'</span></div><div class="return-card-body">'+fineHtml+'<div class="rcr"><span>Tanggal Pinjam</span><span>'+c.from+'</span></div><div class="rcr"><span>Batas Kembali</span><span>'+c.ret+'</span></div><div class="rcr"><span>Denda</span><span>'+(c.fine?'Rp '+c.fine.toLocaleString():'Rp 0')+'</span></div><div style="margin-top:1rem"><button class="btn btn-success" onclick="confirmReturn(\''+c.id+'\')">✓ Konfirmasi Pengembalian</button></div></div></div>';
+  }).join('');
+}
+
+function openReturnById(id){
+  showPage('pgReturn');
+  document.getElementById('retSearch').value=id;
+  doReturnSearch();
+}
+
+function confirmReturn(id){
+  var c=CIRC.find(function(x){return x.id===id;});
+  if(!c)return;
+  document.getElementById('retSuccessMsg').textContent='Buku "'+c.book+'" telah dikembalikan oleh '+c.member+'.';
+  var opts={day:'2-digit',month:'short',year:'numeric'};
+  var today=new Date().toLocaleDateString('id-ID',opts);
+  document.getElementById('retReceipt').innerHTML='<div class="receipt-row"><span>ID Transaksi</span><span>#'+c.id+'</span></div><div class="receipt-row"><span>Buku</span><span>'+c.book+'</span></div><div class="receipt-row"><span>Dikembalikan oleh</span><span>'+c.member+'</span></div><div class="receipt-row"><span>Tanggal Kembali</span><span>'+today+'</span></div><div class="receipt-row"><span>Denda Dibayar</span><span>'+(c.fine?'Rp '+c.fine.toLocaleString():'Rp 0')+'</span></div><div class="receipt-row"><span>Status</span><span><span class="pill pg">Selesai</span></span></div>';
+  document.getElementById('returnSuccess').style.display='block';
+  document.getElementById('returnForm').style.display='none';
+}
+
+function resetReturn(){
+  document.getElementById('returnSuccess').style.display='none';
+  document.getElementById('returnForm').style.display='block';
+  document.getElementById('retSearch').value='';
+  document.getElementById('retResults').innerHTML='';
+}
+
+function doSearch(){var q=document.getElementById('srchIn').value.trim();if(q)showPage('pgCatalog');}
+function setF(btn){document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2500);}
+document.getElementById('passIn').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+</script>
